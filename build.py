@@ -11,7 +11,7 @@ WEB3FORMS_KEY = ""  # paste the Web3Forms access key for sales@roofers365.ie her
 PHONE, TEL, WA = "087 393 8096", "+353873938096", "353873938096"
 EMAIL = "sales@roofers365.ie"
 HOURS = "Mon to Fri, 9am to 6pm"
-V = "3"
+V = "4"
 e = html.escape
 
 ICON = {
@@ -293,7 +293,7 @@ def form(r, fid, title="Get a free quote", sub="Tell us about the job and we wil
 <div class="fmsg" role="alert" aria-live="polite"></div>
 <div class="fgrid">
 <div class="fld"><label for="{fid}-n">Name</label><input id="{fid}-n" name="name" autocomplete="name" placeholder="Your name" required></div>
-<div class="fld"><label for="{fid}-p">Phone</label><input id="{fid}-p" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone number" required></div>
+<div class="fld"><label for="{fid}-p">Phone</label><div class="tel"><span class="cc" aria-hidden="true">+353</span><input id="{fid}-p" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="85 123 4567" aria-label="Phone number, after +353" required></div></div>
 <div class="fld"><label for="{fid}-e">Email (optional)</label><input id="{fid}-e" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></div>
 <div class="fld"><label for="{fid}-a">Area</label><input id="{fid}-a" name="area" autocomplete="address-level2" placeholder="e.g. Swords"></div>
 <div class="fld full"><label for="{fid}-s">Service</label><select id="{fid}-s" name="service"><option value="">Choose a service</option>{opts}<option>Other</option></select></div>

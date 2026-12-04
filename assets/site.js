@@ -76,14 +76,32 @@
     var msg = $('.fmsg', f), btn = $('button[type=submit]', f);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var d = new FormData(f), bad = false;
-      ['name', 'phone'].forEach(function (n) {
-        var el = f.elements[n]; if (!el) return;
-        var v = (el.value || '').trim();
-        var ok = n === 'phone' ? v.replace(/\D/g, '').length >= 7 : v.length > 1;
-        el.closest('.fld').classList.toggle('err', !ok); if (!ok) bad = true;
-      });
-      if (bad) { msg.className = 'fmsg bad'; msg.textContent = 'Please add your name and a phone number we can reach you on.'; return; }
+      // Name and phone are a must: block blanks, spaces only and made-up numbers before anything is sent.
+      var nameEl = f.elements.name, phoneEl = f.elements.phone;
+      [nameEl, phoneEl].forEach(function (el) { el.closest('.fld').classList.remove('err'); });
+      var nm = nameEl.value.trim().replace(/\s+/g, ' ');
+      // +353 is fixed, so we want the 9 digits after it (85 123 4567). Also accept 085 123 4567,
+      // +353 85 123 4567 and 8-digit Dublin landlines (1 234 5678).
+      var digits = phoneEl.value.replace(/\D/g, '');
+      if (digits.indexOf('00353') === 0) digits = digits.slice(5);
+      else if (digits.indexOf('353') === 0 && digits.length > 10) digits = digits.slice(3);
+      if (digits.charAt(0) === '0') digits = digits.slice(1);
+      var okPhone = (digits.length === 9 || (digits.length === 8 && digits.charAt(0) === '1')) && !/^(\d)\1+$/.test(digits);
+      var problem = !/[A-Za-z\u00C0-\u024F]{2,}/.test(nm) ? [nameEl, 'Please enter your name.']
+        : !okPhone ? [phoneEl, 'Please enter your 9-digit number after +353, e.g. 85 123 4567.']
+        : null;
+      if (problem) {
+        problem[0].closest('.fld').classList.add('err');
+        msg.className = 'fmsg bad'; msg.textContent = problem[1];
+        problem[0].focus();
+        return;
+      }
+      msg.className = 'fmsg'; msg.textContent = '';
+      nameEl.value = nm;
+      var nice = digits.length === 9 ? digits.replace(/^(\d{2})(\d{3})(\d{4})$/, '$1 $2 $3') : digits.replace(/^(\d)(\d{3})(\d{4})$/, '$1 $2 $3');
+      phoneEl.value = nice;
+      var d = new FormData(f);
+      d.set('phone', '+353 ' + nice);
       if (d.get('botcheck')) return;
       var em = f.elements.email;
       if (em && em.value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim())) {
