@@ -467,4 +467,4 @@ html.intro{overflow:hidden;overscroll-behavior:none}
 @media (max-width:420px){.intro-sub{font-size:.64rem;letter-spacing:.18em;gap:8px}}
 /* AlmLab credit: its own centred row under the copyright, a little larger */
 .f-bot .credit{flex-basis:100%;justify-content:center;margin-top:4px}
-.f-bot .credit img{height:38px}
+.f-bot .credit img{height:52px}
