@@ -14,7 +14,7 @@ PHONE, TEL, WA = "087 393 8096", "+353873938096", "353873938096"
 EMAIL = "roofers365dublin@gmail.com"
 FB = "https://www.facebook.com/profile.php?id=61597189125482"
 HOURS = "Mon to Fri, 9am to 6pm"
-V = "7"
+V = "8"
 e = html.escape
 
 ICON = {
@@ -418,28 +418,20 @@ def footer(r):
 INTRO_JS = ("try{var nc=navigator.connection;"
   "var ad=/[?&](gclid|gbraid|wbraid|gad_source|gad_campaignid|dclid|msclkid|fbclid)=|[?&]utm_medium=(cpc|ppc|paid)/i.test(location.search);"
   "var bot=/bot|crawl|spider|google|lighthouse|pagespeed|headlesschrome/i.test(navigator.userAgent);"
-  "if(!ad&&!bot&&!sessionStorage.getItem('r365-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(nc&&(nc.saveData||/2g|3g/.test(nc.effectiveType||'')))){"
+  "if(!ad&&!bot&&!sessionStorage.getItem('r365-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(nc&&(nc.saveData||/2g/.test(nc.effectiveType||'')))){"
   "sessionStorage.setItem('r365-intro','1');d.className+=' intro';"
-  "var ended=0,end=function(){if(ended)return;ended=1;d.className=d.className.replace(/ intro(-go|-out|-nofont)?/g,'')};"
+  "var ended=0,end=function(){if(ended)return;ended=1;d.className=d.className.replace(/ intro(-go|-out)?/g,'')};"
   "var out=function(){d.className+=' intro-out';var s=document.querySelector('.intro-scr');"
-  "if(s)s.addEventListener('animationend',function(e){if(e.animationName==='r365Out')end()});setTimeout(end,1700)};"
-  # count the 365 up while the word builds
-  "var count=function(){var n=document.querySelector('.intro-num');if(!n)return;var t0=0,D=1100;"
-  "var step=function(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D);k=1-Math.pow(1-k,3);n.textContent=String(Math.round(365*k)).padStart(3,'0');if(k<1)requestAnimationFrame(step)};"
-  "setTimeout(function(){requestAnimationFrame(step)},900)};"
-  "var fontOk=0,gone=0,go=function(){if(gone)return;gone=1;if(!fontOk)d.className+=' intro-nofont';"
-  "d.className+=' intro-go';count();setTimeout(out,2700)};"
-  "var ready=[];if(document.fonts&&document.fonts.load)ready.push(document.fonts.load('800 40px Outfit').then(function(f){fontOk=f&&f.length?1:0}));"
-  "ready.push(new Promise(function(r){if(document.readyState!=='loading')r();else document.addEventListener('DOMContentLoaded',r)}));"
-  "var go2=function(){requestAnimationFrame(function(){requestAnimationFrame(go)})};"
-  "Promise.all(ready).then(go2,go2);setTimeout(go,1200)}}catch(e){}")
-INTRO = ('<div class="intro-scr" aria-hidden="true"><div class="intro-glow"></div><div class="intro-c">'
-  '<svg class="intro-house" viewBox="0 0 220 150"><path class="ih-roof" d="M14 86 110 14l96 72"/><path class="ih-roof2" d="M44 70 110 22l66 48"/>'
-  '<path class="ih-chim" d="M160 50V24h18v40"/><path class="ih-wall" d="M44 76v62h132V76"/><rect class="ih-win" x="94" y="84" width="14" height="14" rx="1"/><rect class="ih-win" x="112" y="84" width="14" height="14" rx="1"/>'
-  '<rect class="ih-win" x="94" y="102" width="14" height="14" rx="1"/><rect class="ih-win" x="112" y="102" width="14" height="14" rx="1"/><path class="ih-swoosh" d="M8 132c50 18 150 18 204-14"/></svg>'
-  '<div class="intro-word"><span class="iw">{letters}</span><span class="intro-num">000</span></div>'
-  '<div class="intro-sub"><span>Roofing</span><i></i><span>Repairs</span><i></i><span>Renovation</span></div></div>'
-  '<div class="intro-p p1"></div><div class="intro-p p2"></div></div>').replace("{letters}", "".join(f'<i style="--i:{k}">{c}</i>' for k,c in enumerate("ROOFERS")))
+  "if(s)s.addEventListener('animationend',function(e){if(e.animationName==='iExit')end()});setTimeout(end,1500)};"
+  "var gone=0,go=function(){if(gone)return;gone=1;d.className+=' intro-go';setTimeout(out,1900)};"
+  # wait until the logo is decoded so nothing pops in half-drawn, then start on a clean frame
+  "var start=function(){var im=document.querySelector('.intro-logo');var p=im&&im.decode?im.decode().catch(function(){}):Promise.resolve();"
+  "p.then(function(){requestAnimationFrame(function(){requestAnimationFrame(go)})})};"
+  "if(document.readyState!=='loading')start();else document.addEventListener('DOMContentLoaded',start);setTimeout(go,1000)}}catch(e){}")
+def INTRO(r):
+    return (f'<div class="intro-scr" aria-hidden="true"><div class="intro-c">'
+            f'<img class="intro-logo" src="{r}assets/img/logo-wide.webp" width="640" height="155" alt="">'
+            f'<div class="intro-bar"><i></i></div><div class="intro-sub">Roofing · Repairs · Renovation</div></div></div>')
 PAGES = []  # (path, indexable)
 
 BIZ_ID = DOMAIN + "#business"
@@ -483,12 +475,12 @@ def page(path, title, desc, body, faqs=None, crumbs=None, index=True, body_attr=
 <link rel="icon" type="image/png" href="{r}assets/img/favicon-48.png"><link rel="apple-touch-icon" href="{r}assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{r}assets/style.css?v={V}">
+<link rel="stylesheet" href="{r}assets/style.css?v={V}">{f'<link rel="preload" as="image" href="{r}assets/img/logo-wide.webp">' if intro else ""}
 <script>(function(d){{d.className+=' js';{INTRO_JS if intro else ""}}})(document.documentElement)</script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body{body_attr}>
-{INTRO if intro else ""}<a class="skip" href="#main">Skip to content</a>
+{INTRO(r) if intro else ""}<a class="skip" href="#main">Skip to content</a>
 {header(r, path)}
 <main id="main">
 {body(r)}

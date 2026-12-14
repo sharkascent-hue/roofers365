@@ -423,52 +423,27 @@ main,.ftr{overflow-x:hidden}
 @supports (overflow:clip){main,.ftr{overflow-x:clip}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv,.js .rv img,.js .rv .badge-f,.js .rv::before,.js .rv::after,.js .step.rv .n,.js .rv.card .ic{opacity:1!important;transform:none!important;clip-path:none!important}.slides .slide:first-child{opacity:.6}}
 
-/* ---------- intro splash (once per visit) ---------- */
+/* ---------- intro splash (once per visit): logo fades up, lime bar fills, screen glides away ---------- */
 .intro-scr{display:none}
-.intro .intro-scr{display:grid;place-items:center;position:fixed;inset:0;z-index:200;background:var(--ink);color:#fff;overflow:hidden;touch-action:none;contain:strict}
+.intro .intro-scr{display:grid;place-items:center;position:fixed;inset:0;z-index:200;background:radial-gradient(70% 55% at 50% 50%,#2b1550 0%,var(--ink) 72%);will-change:transform;touch-action:none;backface-visibility:hidden}
 html.intro{overflow:hidden;overscroll-behavior:none}
-.intro-glow{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;background:radial-gradient(circle,rgba(123,47,208,.5),rgba(123,47,208,0) 60%);opacity:0;transform:scale(.4);animation:iGlow 2.2s var(--ease) .1s forwards}
-.intro-scr::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:56px 56px;-webkit-mask:radial-gradient(circle at 50% 50%,#000,transparent 65%);mask:radial-gradient(circle at 50% 50%,#000,transparent 65%);opacity:0;animation:iFade 1.2s ease .2s forwards}
-.intro-c{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
-.intro-house{width:min(220px,52vw);height:auto;overflow:visible}
-.intro-house path,.intro-house rect{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.ih-roof{stroke:var(--lime);stroke-width:9;stroke-dasharray:260;stroke-dashoffset:260;animation:iDraw .9s var(--ease) .15s forwards;filter:drop-shadow(0 0 10px rgba(166,230,15,.6))}
-.ih-roof2{stroke:var(--purple-l);stroke-width:7;stroke-dasharray:190;stroke-dashoffset:190;animation:iDraw .8s var(--ease) .4s forwards}
-.ih-chim{stroke:var(--purple-l);stroke-width:7;stroke-dasharray:90;stroke-dashoffset:90;animation:iDraw .5s var(--ease) .75s forwards}
-.ih-wall{stroke:rgba(255,255,255,.85);stroke-width:5;stroke-dasharray:260;stroke-dashoffset:260;animation:iDraw .8s var(--ease) .6s forwards}
-.ih-win{fill:var(--r365)!important;stroke:none;opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:iWin .5s cubic-bezier(.3,1.8,.5,1) forwards}
-.ih-win:nth-of-type(1){animation-delay:1s}.ih-win:nth-of-type(2){animation-delay:1.07s}.ih-win:nth-of-type(3){animation-delay:1.14s}.ih-win:nth-of-type(4){animation-delay:1.21s}
-.ih-swoosh{stroke:var(--lime);stroke-width:6;stroke-dasharray:240;stroke-dashoffset:240;animation:iDraw .9s var(--ease) 1.05s forwards}
-.intro-word{margin-top:20px;font-family:var(--head);font-weight:800;font-size:clamp(2.6rem,10vw,4.6rem);letter-spacing:-.03em;line-height:1;display:flex;align-items:baseline;overflow:hidden;padding:.08em .1em}
-.iw{display:flex}
-.intro-word i{font-style:normal;display:inline-block;transform:translateY(115%);animation:iLetter .7s var(--ease) calc(.7s + var(--i)*.055s) forwards}
-.intro-num{color:var(--r365);display:inline-block;min-width:2.05ch;text-align:left;font-variant-numeric:tabular-nums;transform:translateY(115%);animation:iLetter .7s var(--ease) 1.1s forwards}
-.intro-sub{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:600;font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:#d9d4e4}
-.intro-sub span{opacity:0;transform:translateY(10px);animation:iUp .6s var(--ease) forwards}
-.intro-sub span:nth-child(1){animation-delay:1.5s}.intro-sub span:nth-child(3){animation-delay:1.62s}.intro-sub span:nth-child(5){animation-delay:1.74s}
-.intro-sub i{width:6px;height:6px;border-radius:50%;background:var(--lime);transform:scale(0);animation:iWin .4s cubic-bezier(.3,1.8,.5,1) 1.7s forwards}
-.intro-p{position:absolute;inset:0;transform:translateY(100%);z-index:2}
-.intro-p.p1{background:var(--lime)}
-.intro-p.p2{background:var(--purple)}
-/* exit: content lifts, lime then purple panels sweep up, whole screen slides away */
-.intro-out .intro-c{animation:iOutC .5s var(--ease) forwards}
-.intro-out .intro-p.p1{animation:iPanel .7s cubic-bezier(.7,0,.2,1) forwards}
-.intro-out .intro-p.p2{animation:iPanel .7s cubic-bezier(.7,0,.2,1) .12s forwards}
-.intro-out .intro-scr{animation:r365Out .8s cubic-bezier(.7,0,.2,1) .55s forwards}
+.intro-c{display:flex;flex-direction:column;align-items:center;gap:24px;padding:0 24px;will-change:transform,opacity}
+.intro-logo{width:min(400px,78vw);height:auto;opacity:0;transform:translate3d(0,20px,0) scale(.96);will-change:transform,opacity}
+.intro-bar{width:min(220px,52vw);height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.intro-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--lime),var(--lime-l));transform:scaleX(0);transform-origin:left center;will-change:transform}
+.intro-sub{font:600 .74rem/1 var(--body);letter-spacing:.32em;text-transform:uppercase;color:#cfc8de;opacity:0;transform:translate3d(0,8px,0)}
+.intro-go .intro-logo{animation:iIn 1s cubic-bezier(.22,1,.36,1) forwards}
+.intro-go .intro-bar i{animation:iBar 1.6s cubic-bezier(.65,0,.35,1) .15s forwards}
+.intro-go .intro-sub{animation:iIn .9s cubic-bezier(.22,1,.36,1) .5s forwards}
+.intro-out .intro-c{animation:iCOut .6s cubic-bezier(.65,0,.35,1) forwards}
+.intro-out .intro-scr{animation:iExit .9s cubic-bezier(.76,0,.24,1) .12s forwards}
 .intro:not(.intro-out) .hero *,.intro:not(.intro-out) .hero{animation-play-state:paused!important}
-.intro:not(.intro-go) .intro-scr *,.intro:not(.intro-go) .intro-scr::before{animation-play-state:paused!important}
-.intro-nofont .intro-word,.intro-nofont .intro-sub{visibility:hidden}
-@keyframes iGlow{to{opacity:1;transform:none}}
-@keyframes iFade{to{opacity:1}}
-@keyframes iDraw{to{stroke-dashoffset:0}}
-@keyframes iWin{to{opacity:1;transform:none}}
-@keyframes iLetter{to{transform:none}}
-@keyframes iUp{to{opacity:1;transform:none}}
-@keyframes iOutC{to{opacity:0;transform:translateY(-50px) scale(.94)}}
-@keyframes iPanel{to{transform:translateY(0)}}
-@keyframes r365Out{to{transform:translateY(-100%)}}
+@keyframes iIn{to{opacity:1;transform:none}}
+@keyframes iBar{to{transform:scaleX(1)}}
+@keyframes iCOut{to{opacity:0;transform:translate3d(0,-36px,0)}}
+@keyframes iExit{to{transform:translate3d(0,-100%,0)}}
 @media (prefers-reduced-motion:reduce){.intro-scr{display:none!important}}
-@media (max-width:420px){.intro-sub{font-size:.64rem;letter-spacing:.18em;gap:8px}}
+@media (max-width:420px){.intro-sub{font-size:.64rem;letter-spacing:.22em}}
 /* AlmLab credit: its own centred row under the copyright, a little larger */
 .f-bot .credit{flex-basis:100%;justify-content:center;margin-top:4px}
 .f-bot .credit img{height:52px}
