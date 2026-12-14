@@ -14,7 +14,7 @@ PHONE, TEL, WA = "087 393 8096", "+353873938096", "353873938096"
 EMAIL = "roofers365dublin@gmail.com"
 FB = "https://www.facebook.com/profile.php?id=61597189125482"
 HOURS = "Mon to Fri, 9am to 6pm"
-V = "6"
+V = "7"
 e = html.escape
 
 ICON = {

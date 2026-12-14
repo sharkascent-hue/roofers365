@@ -486,3 +486,13 @@ html.intro{overflow:hidden;overscroll-behavior:none}
 .hero.inner.hf h1{max-width:18ch}
 @media (max-width:860px){.hero.inner.hf .wrap{grid-template-columns:1fr}}
 @media (max-width:860px){.hero.inner.hf .btn-row{display:none}.hero.inner.hf .sub{margin-bottom:0}}
+/* phones: form on screen straight away, heading only above it */
+@media (max-width:860px){
+  .hero .wrap{padding-block:18px 26px;gap:14px}
+  .hero .wrap>div:first-child>.pill,.hero .wrap>div:first-child>br,.hero .wrap>div:first-child>.eyebrow,.hero .wrap>div:first-child>.sub,
+  .hero .wrap>div:first-child>.ticks,.hero .wrap>div:first-child>.btn-row,.hero .wrap>div:first-child>.dots,.hero .wrap>div:first-child>.crumbs{display:none}
+  .hero .wrap>div:first-child>h1,.hero.inner h1{font-size:clamp(1.7rem,7.4vw,2.2rem);margin:0;max-width:none}
+  .hero #quote .fcard{padding:20px 18px}
+  .hero #quote .fsub{display:none}
+}
+@media (max-width:860px){.hero.inner.hf .wrap{padding-block:18px 26px}}
