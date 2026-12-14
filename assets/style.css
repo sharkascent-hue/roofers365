@@ -481,3 +481,8 @@ html.intro{overflow:hidden;overscroll-behavior:none}
 .f-areas p{margin:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.86rem}
 .f-areas a{color:rgba(255,255,255,.7);text-decoration:none}
 .f-areas a:hover{color:var(--lime)}
+/* quote form in every inner hero */
+.hero.inner.hf .wrap{grid-template-columns:1.15fr .85fr;padding-block:clamp(40px,6vw,80px)}
+.hero.inner.hf h1{max-width:18ch}
+@media (max-width:860px){.hero.inner.hf .wrap{grid-template-columns:1fr}}
+@media (max-width:860px){.hero.inner.hf .btn-row{display:none}.hero.inner.hf .sub{margin-bottom:0}}

@@ -14,7 +14,7 @@ PHONE, TEL, WA = "087 393 8096", "+353873938096", "353873938096"
 EMAIL = "roofers365dublin@gmail.com"
 FB = "https://www.facebook.com/profile.php?id=61597189125482"
 HOURS = "Mon to Fri, 9am to 6pm"
-V = "5"
+V = "6"
 e = html.escape
 
 ICON = {
@@ -503,18 +503,23 @@ def page(path, title, desc, body, faqs=None, crumbs=None, index=True, body_attr=
     PAGES.append((path, index))
     return doc
 
-def inner_hero(r, bg, eyebrow, h1, sub, crumbs, btns=True):
+def inner_hero(r, bg, eyebrow, h1, sub, crumbs, btns=True, qform=True, service="", area=""):
     cr = f'<a href="{r}">Home</a>' + "".join(f' <span>/</span> ' + (f'<a href="{r}{p}">{e(n)}</a>' if i < len(crumbs)-1 else f'<span>{e(n)}</span>') for i,(n,p) in enumerate(crumbs))
     b = f'<div class="btn-row"><a class="btn btn-main" href="#quote">Get a free quote {ic("arrow")}</a><a class="btn btn-ghost" href="tel:{TEL}">{ic("phone")} {PHONE}</a></div>' if btns else ""
-    return f'''<section class="hero inner"><img class="hero-bg kb" src="{r}assets/img/{bg}.webp" alt="" fetchpriority="high"><div class="hero-grid" aria-hidden="true"></div>
-<div class="wrap"><div><nav class="crumbs" aria-label="Breadcrumb">{cr}</nav><span class="eyebrow">{e(eyebrow)}</span><h1>{h1}</h1><p class="sub">{sub}</p>{b}</div></div></section>'''
+    if qform:
+        b = f'<div class="btn-row"><a class="btn btn-ghost" href="tel:{TEL}">{ic("phone")} Call {PHONE}</a><a class="btn btn-wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{ic("wa")} WhatsApp</a></div>'
+        fq = f'<div id="quote">{form(r,"top-quote",title="Get a free quote",sub="Tell us what is wrong and where you are. We will come back to you with a clear quote.",service=service,message=False,area=area)}</div>'
+    else:
+        fq = ""
+    return f'''<section class="hero inner{" hf" if qform else ""}"><img class="hero-bg kb" src="{r}assets/img/{bg}.webp" alt="" fetchpriority="high"><div class="hero-grid" aria-hidden="true"></div>
+<div class="wrap"><div><nav class="crumbs" aria-label="Breadcrumb">{cr}</nav><span class="eyebrow">{e(eyebrow)}</span><h1>{h1}</h1><p class="sub">{sub}</p>{b}</div>{fq}</div></section>'''
 
 def why_block(r, pic="roofer-tile-roof", alt="Roofer working on a tiled roof"):
     return f'''<section class="sec soft"><div class="wrap split flip"><div class="media">{img(r,pic,alt)}<div class="badge-f"><b>Free</b><span>No-obligation quotes</span></div></div>
 <div><span class="eyebrow">Why choose us</span><h2>Why homeowners choose <span class="hl">Roofers 365</span></h2><p class="lead">We focus on quality workmanship, durable roofing solutions and dependable service to protect your property from the elements.</p>{ticks(WHY,"light one")}
 <div class="btn-row"><a class="btn btn-main" href="#quote">Get a free quote {ic("arrow")}</a></div></div></div></section>'''
 
-def quote_block(r, fid="quote", service="", h="Get a free roofing quote", p="Call, WhatsApp, email or send the form and we will come back to you with a clear quote for your property.", area=""):
+def quote_block(r, fid="quote-b", service="", h="Get a free roofing quote", p="Call, WhatsApp, email or send the form and we will come back to you with a clear quote for your property.", area=""):
     return f'''<section class="sec dark" id="quote-sec"><div class="wrap split"><div><span class="eyebrow">Get in touch</span><h2>{h}</h2><p class="lead">{p}</p>
 <ul class="contact-list" style="margin-top:26px"><li><span class="ic">{ic("phone")}</span><div><b>Call for service</b><a href="tel:{TEL}">{PHONE}</a></div></li>
 <li><span class="ic">{ic("mail")}</span><div><b>Email</b><a href="mailto:{EMAIL}">{EMAIL}</a></div></li>
@@ -609,7 +614,7 @@ def service_page(s):
         bl = ""
         if s["bullets"]:
             bl = f'<div class="chipbox"><h3>What we cover</h3>' + ticks(s["bullets"], "light") + '</div>'
-        return inner_hero(r, s["img"], s["name"], s["h1"].replace("&","&amp;").replace(" in Dublin", ' in <span class="hl">Dublin</span>'), e(s["short"]) + " Free quotes across Dublin, Kildare, Meath and Louth.", [("Services","services/"),(s["name"],"")]) + f'''
+        return inner_hero(r, s["img"], s["name"], s["h1"].replace("&","&amp;").replace(" in Dublin", ' in <span class="hl">Dublin</span>'), e(s["short"]) + " Free quotes across Dublin, Kildare, Meath and Louth.", [("Services","services/"),(s["name"],"")], service=s["name"]) + f'''
 <section class="sec"><div class="wrap split"><div><span class="eyebrow">{e(s["name"])}</span><h2>{e(s["nav"])}, <span class="hl">done properly.</span></h2>
 {"".join(f'<p{" class=lead" if k==0 else ""}>{p}</p>' for k,p in enumerate(s["intro"]))}{bl}
 <div class="btn-row"><a class="btn btn-main" href="#quote">Get a free quote {ic("arrow")}</a><a class="btn btn-line" href="tel:{TEL}">{ic("phone")} {PHONE}</a></div></div>
@@ -658,7 +663,7 @@ def county_page(key):
 
 CONTACT_FAQ = HOME_FAQ[:3]
 def contact(r):
-    return inner_hero(r,"roofer-tile-roof","Contact us","Get in <span class=\"hl\">touch.</span>","Call, WhatsApp, email or send the form. We will come back to you with a clear, free quote.",[("Contact Us","contact-us/")],btns=False) + f'''
+    return inner_hero(r,"roofer-tile-roof","Contact us","Get in <span class=\"hl\">touch.</span>","Call, WhatsApp, email or send the form. We will come back to you with a clear, free quote.",[("Contact Us","contact-us/")],btns=False,qform=False) + f'''
 <section class="sec" id="quote-sec"><div class="wrap split" style="align-items:start"><div><span class="eyebrow">Contact details</span><h2>Talk to <span class="hl">Roofers 365.</span></h2>
 <ul class="contact-list" style="margin-top:20px"><li><span class="ic">{ic("phone")}</span><div><b>Call for service</b><a href="tel:{TEL}">{PHONE}</a></div></li>
 <li><span class="ic">{ic("wa")}</span><div><b>WhatsApp</b><a href="https://wa.me/{WA}" target="_blank" rel="noopener">Send us a photo of the job</a></div></li>
@@ -716,7 +721,7 @@ def area_page(a):
         svc = [SVC[k] for k in AREA_SVC]
         return inner_hero(r, pic, f"Roofers in {a} · {dist}", f"Roofers in <span class=\"hl\">{e(a)}</span>: roof repairs &amp; new roofs.",
                           f"Local roofers for homes and businesses in {e(a)}, {e(dist)}. Roof repairs, re-roofs, flat roofs, chimneys and guttering, with a free quote before any work starts.",
-                          [("Areas We Cover","areas-we-cover/"),("Dublin","dublin/"),(a,"")]) + f'''
+                          [("Areas We Cover","areas-we-cover/"),("Dublin","dublin/"),(a,"")], area=a) + f'''
 <section class="sec"><div class="wrap split"><div><span class="eyebrow">Local roofers · {e(a)}</span><h2>Your roofing team in <span class="hl">{e(a)}.</span></h2>
 <p class="lead">{e(note)}</p>
 <p>Roofers 365 covers all of {e(a)} and nearby {e(", ".join(near[:-1]))} and {e(near[-1])} on Dublin’s {side_txt}. Whether it is a single slipped tile, a leak around the chimney or a complete new roof, we inspect first, explain what we find and give you a clear, free quote.</p>
