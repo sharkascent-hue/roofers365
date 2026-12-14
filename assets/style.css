@@ -472,3 +472,12 @@ html.intro{overflow:hidden;overscroll-behavior:none}
 /* AlmLab credit: its own centred row under the copyright, a little larger */
 .f-bot .credit{flex-basis:100%;justify-content:center;margin-top:4px}
 .f-bot .credit img{height:52px}
+/* Facebook in topbar + Dublin areas strip in footer */
+.topbar .tb-fb{width:26px;height:26px;justify-content:center;border-radius:7px;background:rgba(255,255,255,.14)}
+.topbar .tb-fb:hover{background:var(--lime);color:var(--ink)}
+.topbar .tb-fb .i{width:15px;height:15px}
+.f-areas{border-top:1px solid var(--line-d);margin-top:40px;padding-top:26px}
+.f-areas h4{margin-bottom:12px}
+.f-areas p{margin:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.86rem}
+.f-areas a{color:rgba(255,255,255,.7);text-decoration:none}
+.f-areas a:hover{color:var(--lime)}

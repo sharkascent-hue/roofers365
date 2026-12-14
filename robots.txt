@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://roofers365.ie/sitemap.xml
+Sitemap: https://www.roofers365.ie/sitemap.xml

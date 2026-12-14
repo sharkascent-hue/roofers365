@@ -1,0 +1,56 @@
+"""Dublin local-area pages: one page per suburb at /dublin/<slug>/.
+Each entry: name -> (postal district, side of the city, neighbouring areas, local roofing note, hero image)."""
+
+DUBLIN_AREAS = {
+ "Rathmines": ("Dublin 6", "south", ["Ranelagh", "Rathgar", "Harold's Cross"],
+   "Rathmines is full of Victorian and Edwardian redbrick terraces with natural slate roofs, tall chimney stacks and hidden valley gutters. Slipped slates, tired lead flashing and leaking chimneys are the jobs we see most here, along with flat-roof rear returns that need re-felting.", "roofers-dark-tiles"),
+ "Rathgar": ("Dublin 6", "south", ["Terenure", "Rathmines", "Milltown"],
+   "Rathgar’s large period houses have steep natural slate roofs, ornate chimneys and long lead valleys. We repair and re-slate these roofs carefully, renew leadwork and repoint chimney stacks so the character of the house is kept.", "chimney-ladder"),
+ "Terenure": ("Dublin 6W", "south", ["Templeogue", "Kimmage", "Rathgar"],
+   "Terenure mixes redbrick terraces with 1930s semi-detached homes. Typical work here is ridge and hip repointing, slipped tiles, chimney flashing and replacing old felt on rear extensions and garages.", "ridge-tiles"),
+ "Crumlin": ("Dublin 12", "south", ["Drimnagh", "Walkinstown", "Kimmage"],
+   "Many Crumlin homes are 1930s and 1940s terraced and semi-detached houses with concrete tile roofs, original chimneys and flat-roofed extensions. We fix leaks, replace broken tiles, renew flat roofs and fit new gutters, fascia and soffit.", "tile-repair"),
+ "Dundrum": ("Dublin 14", "south", ["Churchtown", "Ballinteer", "Goatstown"],
+   "Dundrum has everything from 1950s semi-ds to modern estates. We carry out roof repairs, full re-roofs, dormer and flat-roof work, and new guttering for homes around the village and up towards Ballinteer.", "roofer-tile-roof"),
+ "Stillorgan": ("Co. Dublin (A94)", "south", ["Mount Merrion", "Kilmacud", "Blackrock"],
+   "Stillorgan’s 1950s and 1960s estates now often need new roofs, dormer repairs and replacement roofline. We give clear advice on whether a repair will do or a re-roof makes more sense.", "reroof-tiles-insulation"),
+ "Blackrock": ("Co. Dublin (A94)", "south", ["Monkstown", "Booterstown", "Stillorgan"],
+   "Close to the sea, Blackrock’s period and modern homes take salt air and strong winds, which wear out flashing, ridges and gutters faster. We repair slate and tile roofs, renew leadwork and replace corroded guttering.", "eaves-tiles"),
+ "Ballsbridge": ("Dublin 4", "south", ["Donnybrook", "Sandymount", "Ranelagh"],
+   "Ballsbridge’s Victorian and Edwardian houses have natural slate, decorative ridges and plenty of leadwork. We look after these roofs with careful slate repairs, lead valleys and chimney work, and handle flat roofs on mews and extensions.", "roof-window-chimney"),
+ "Tallaght": ("Dublin 24", "south", ["Firhouse", "Kilnamanagh", "Jobstown"],
+   "Tallaght’s large 1970s and 1980s estates mostly have concrete tile roofs, porch roofs and garage flat roofs. We fix leaks, replace slipped tiles, re-felt garages and porches and fit new UPVC fascia, soffit and gutters.", "roofers-tiled-roof"),
+ "Clondalkin": ("Dublin 22", "south", ["Lucan", "Ballyfermot", "Rathcoole"],
+   "In Clondalkin we work on estate homes, older village houses and commercial units: tile repairs, flat roofs, guttering and fascia, and storm damage after a bad blow.", "gutter-fitting-hands"),
+ "Lucan": ("Co. Dublin (K78)", "south", ["Leixlip", "Clondalkin", "Palmerstown"],
+   "Lucan has a historic village and big 1990s and 2000s estates. Typical jobs are ridge tile repairs, leaking valleys, blocked or sagging gutters and flat-roof extensions.", "crew-tile-roof-newbuild"),
+ "Sandyford": ("Dublin 18", "south", ["Stepaside", "Leopardstown", "Dundrum"],
+   "Sandyford is a mix of newer homes, apartments and business units, with plenty of flat roofs. We install and repair felt, rubber and fibreglass flat roofs as well as pitched tile roofs.", "fibreglass-flat-roof"),
+ "Dalkey": ("Co. Dublin (A96)", "south", ["Killiney", "Glenageary", "Dún Laoghaire"],
+   "Dalkey’s coastal period homes face strong sea winds. Slate roofs, chimneys and leadwork need to be properly secured, and we repair and maintain them to keep the weather out.", "hip-roof"),
+ "Drumcondra": ("Dublin 9", "north", ["Glasnevin", "Phibsborough", "Whitehall"],
+   "Drumcondra’s redbrick terraces have slate roofs, shared chimney stacks and valley gutters between houses. We fix slipped slates, chimney leaks and lead flashing, and renew flat roofs on rear returns.", "old-house-roof-repair"),
+ "Glasnevin": ("Dublin 9 / Dublin 11", "north", ["Drumcondra", "Finglas", "Phibsborough"],
+   "Glasnevin has redbrick period homes and 1930s semi-ds. We carry out slate and tile repairs, chimney repointing, new guttering and flat roofs on extensions.", "roofer-old-roof"),
+ "Finglas": ("Dublin 11", "north", ["Glasnevin", "Ballymun", "Cabra"],
+   "Most Finglas homes are 1950s and 1960s terraces and semi-ds with concrete tile roofs. Common jobs are tile and ridge repairs, chimney flashing, porch and garage flat roofs and new gutters.", "tiles-being-laid"),
+ "Clontarf": ("Dublin 3", "north", ["Raheny", "Marino", "Fairview"],
+   "Clontarf’s Victorian and Edwardian seafront houses take the brunt of the weather off Dublin Bay. We repair slate roofs, chimneys and leadwork and replace guttering worn by salt air.", "tiled-roofs-sunset"),
+ "Raheny": ("Dublin 5", "north", ["Clontarf", "Kilbarrack", "Artane"],
+   "Raheny is mainly 1950s to 1970s semi-detached homes. We look after tile repairs, re-roofs, dormer and extension flat roofs, and new fascia, soffit and gutters.", "roofer-tile-roof"),
+ "Swords": ("Co. Dublin (K67)", "north", ["Malahide", "Kinsealy", "Donabate"],
+   "Swords has grown fast, with lots of modern estates alongside older homes in the town. We fix leaks, ridge and verge problems, guttering and flat roofs right across Swords.", "crew-tile-roof-newbuild"),
+ "Malahide": ("Co. Dublin (K36)", "north", ["Portmarnock", "Swords", "Kinsealy"],
+   "Malahide’s period houses and coastal estates need roofs that stand up to wind and salt air. We carry out slate and tile repairs, leadwork, chimney repairs and full re-roofs.", "eaves-tiles"),
+ "Howth": ("Dublin 13", "north", ["Sutton", "Baldoyle", "Raheny"],
+   "On the Howth peninsula roofs are exposed to some of the strongest winds in Dublin. We secure slipped slates and tiles, renew flashing and chimneys and make storm-damaged roofs safe.", "roofer-old-roof"),
+ "Blanchardstown": ("Dublin 15", "north", ["Castleknock", "Clonsilla", "Mulhuddart"],
+   "Blanchardstown’s estates range from the 1970s to the 2000s. Typical work includes tile and ridge repairs, leaking valleys, guttering, fascia and soffit, and garage and extension flat roofs.", "gutter-red-roof"),
+ "Castleknock": ("Dublin 15", "north", ["Blanchardstown", "Clonsilla", "Ashtown"],
+   "Castleknock has established semi-detached and detached homes, many with extensions and dormers. We repair and replace roofs, renew flat roofs and leadwork and fit new roofline.", "white-gutter-soffit"),
+}
+
+def slug(n):
+    import re, unicodedata
+    n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")

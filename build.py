@@ -3,15 +3,18 @@
 Run `python3 build.py` from this folder to regenerate every HTML page, sitemap.xml and robots.txt.
 Edit copy in the data blocks below, styles in assets/style.css, behaviour in assets/site.js."""
 import json, os, html, datetime
+from PIL import Image
+from dublin_areas import DUBLIN_AREAS, slug as aslug
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DOMAIN = "https://roofers365.ie/"
+DOMAIN = "https://www.roofers365.ie/"
 NAME = "Roofers 365"
-WEB3FORMS_KEY = ""  # paste the Web3Forms access key for sales@roofers365.ie here, then rebuild
+WEB3FORMS_KEY = "044a2822-5da2-4041-8fbc-d47cf69a43ef"  # Web3Forms access key (submissions go to the email on the Web3Forms account)
 PHONE, TEL, WA = "087 393 8096", "+353873938096", "353873938096"
-EMAIL = "sales@roofers365.ie"
+EMAIL = "roofers365dublin@gmail.com"
+FB = "https://www.facebook.com/profile.php?id=61597189125482"
 HOURS = "Mon to Fri, 9am to 6pm"
-V = "4"
+V = "5"
 e = html.escape
 
 ICON = {
@@ -36,6 +39,7 @@ ICON = {
  "euro": '<path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/>',
 }
 FILL = {
+ "fb": '<path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/>',
  "wa": '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3 0-1.5.8-2.2 1-2.5.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .7.5l.9 2.2c.1.2.1.4 0 .6l-.3.5-.5.5c-.2.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.2.6.4.1.1.1.7-.2 1.4z"/>',
 }
 def ic(n):
@@ -278,11 +282,19 @@ HOME_FAQ = [
 ]
 
 # ------------------------------------------------------------------ components
-def img(r, f, alt, sm=True, cls="", lazy=True):
-    src = f"{r}assets/img/{f}{'-sm' if sm else ''}.webp"
-    return f'<img src="{src}" alt="{e(alt)}"{" loading=\"lazy\" decoding=\"async\"" if lazy else " fetchpriority=\"high\""}{f" class=\"{cls}\"" if cls else ""}>'
+_DIM = {}
+def dim(name):
+    if name not in _DIM:
+        with Image.open(os.path.join(HERE, "assets", "img", name)) as im: _DIM[name] = im.size
+    return _DIM[name]
 
-def form(r, fid, title="Get a free quote", sub="Tell us about the job and we will come back to you with a clear quote.", service="", message=True, h="h2"):
+def img(r, f, alt, sm=True, cls="", lazy=True):
+    name = f"{f}{'-sm' if sm else ''}.webp"
+    src = f"{r}assets/img/{name}"
+    w, h = dim(name)
+    return f'<img src="{src}" width="{w}" height="{h}" alt="{e(alt)}"{" loading=\"lazy\" decoding=\"async\"" if lazy else " fetchpriority=\"high\""}{f" class=\"{cls}\"" if cls else ""}>'
+
+def form(r, fid, title="Get a free quote", sub="Tell us about the job and we will come back to you with a clear quote.", service="", message=True, h="h2", area=""):
     opts = "".join(f'<option{" selected" if s["name"]==service else ""}>{e(s["name"])}</option>' for s in SERVICES)
     msg = '<div class="fld full"><label for="{0}-m">How can we help? (optional)</label><textarea id="{0}-m" name="message" placeholder="e.g. water coming in around the chimney"></textarea></div>'.format(fid) if message else ""
     return f'''<form class="fcard" id="{fid}" data-quote="{fid}" action="https://api.web3forms.com/submit" method="POST" novalidate>
@@ -295,7 +307,7 @@ def form(r, fid, title="Get a free quote", sub="Tell us about the job and we wil
 <div class="fld"><label for="{fid}-n">Name</label><input id="{fid}-n" name="name" autocomplete="name" placeholder="Your name" required></div>
 <div class="fld"><label for="{fid}-p">Phone</label><div class="tel"><span class="cc" aria-hidden="true">+353</span><input id="{fid}-p" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="85 123 4567" aria-label="Phone number, after +353" required></div></div>
 <div class="fld"><label for="{fid}-e">Email (optional)</label><input id="{fid}-e" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></div>
-<div class="fld"><label for="{fid}-a">Area</label><input id="{fid}-a" name="area" autocomplete="address-level2" placeholder="e.g. Swords"></div>
+<div class="fld"><label for="{fid}-a">Area</label><input id="{fid}-a" name="area" autocomplete="address-level2" placeholder="e.g. Swords"{f' value="{e(area)}"' if area else ""}></div>
 <div class="fld full"><label for="{fid}-s">Service</label><select id="{fid}-s" name="service"><option value="">Choose a service</option>{opts}<option>Other</option></select></div>
 {msg}
 </div>
@@ -344,11 +356,18 @@ def scards(r, items, numbered=True):
 <div class="sc-b"><h3>{e(s["nav"])}</h3><p>{e(s["short"])}</p><span class="go">View service {ic("arrow")}</span></div></a>'''
     return out + "</div>"
 
+def chip(a, county=None):
+    if (county in (None, "Dublin")) and a in DUBLIN_AREAS:
+        return f'<li><a href="{{r}}dublin/{aslug(a)}/">{e(a)}</a></li>'
+    return f"<li>{e(a)}</li>"
+def chips(r, items, county=None):
+    return "".join(chip(a, county).replace("{r}", r) for a in items)
+
 NAV = [("Home",""),("About","about-us/"),("Services","services/"),("Areas","areas-we-cover/"),("Gallery","gallery/"),("Contact","contact-us/")]
 
 def header(r, path):
     top = f'''<div class="topbar"><div class="wrap"><span><i class="pulse"></i>Free roofing quotes<span class="hide-m"> across Dublin, Kildare, Meath &amp; Louth</span></span>
-<span class="tb-r"><span class="hide-s">{ic("clock")} {HOURS}</span><a class="hide-m" href="mailto:{EMAIL}">{ic("mail")} {EMAIL}</a><a href="tel:{TEL}">{ic("phone")} {PHONE}</a></span></div></div>'''
+<span class="tb-r"><span class="hide-s">{ic("clock")} {HOURS}</span><a class="hide-m" href="mailto:{EMAIL}">{ic("mail")} {EMAIL}</a><a href="tel:{TEL}">{ic("phone")} {PHONE}</a><a class="tb-fb" href="{FB}" target="_blank" rel="noopener" aria-label="Roofers 365 on Facebook">{ic("fb")}</a></span></div></div>'''
     brand = f'<a class="brand" href="{r}" aria-label="{e(NAME)} home"><img src="{r}assets/img/logo-wide.webp" width="640" height="155" alt="{e(NAME)}: Roofing, Repairs, Renovation"></a>'
     def cur(p):
         return ' aria-current="page"' if (p == path or (p and path.startswith(p))) and not (p == "" and path) else ""
@@ -389,11 +408,11 @@ def footer(r):
     ar = "".join(f'<li><a href="{r}{k}/">Roofers in {v[0]}</a></li>' for k, v in COUNTIES.items())
     return f'''<footer class="ftr"><div class="roofline" aria-hidden="true"></div><div class="wrap"><div class="cols">
 <div class="f-brand"><img src="{r}assets/img/logo-wide.webp" width="260" height="63" alt="{e(NAME)}" loading="lazy"><p>Roofers 365 provides reliable roofing services in Dublin and surrounding counties, including roof repairs, roof replacements and new roof installations, with a focus on quality workmanship and lasting protection.</p>
-<div class="soc"><a href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-label="WhatsApp">{ic("wa")}</a><a href="mailto:{EMAIL}" aria-label="Email">{ic("mail")}</a><a href="tel:{TEL}" aria-label="Call">{ic("phone")}</a></div></div>
+<div class="soc"><a href="{FB}" target="_blank" rel="noopener" aria-label="Facebook">{ic("fb")}</a><a href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-label="WhatsApp">{ic("wa")}</a><a href="mailto:{EMAIL}" aria-label="Email">{ic("mail")}</a><a href="tel:{TEL}" aria-label="Call">{ic("phone")}</a></div></div>
 <div><h4>Services</h4><ul>{sv}<li><a href="{r}services/">All services</a></li></ul></div>
 <div><h4>Explore</h4><ul><li><a href="{r}about-us/">About us</a></li><li><a href="{r}gallery/">Gallery</a></li><li><a href="{r}areas-we-cover/">Areas we cover</a></li>{ar}<li><a href="{r}contact-us/">Contact us</a></li></ul></div>
-<div><h4>Contact</h4><ul><li><a href="tel:{TEL}"><strong class="f-phone">{PHONE}</strong></a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li>Dublin, Ireland</li><li>{HOURS}</li></ul></div>
-</div>{bot}</div></footer>''' + extras
+<div><h4>Contact</h4><ul><li><a href="tel:{TEL}"><strong class="f-phone">{PHONE}</strong></a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{FB}" target="_blank" rel="noopener">Facebook</a></li><li>Dublin, Ireland</li><li>{HOURS}</li></ul></div>
+</div><div class="f-areas"><h4>Roofers near you in Dublin</h4><p>{" ".join(f'<a href="{r}dublin/{aslug(a)}/">Roofers {e(a)}</a>' for a in DUBLIN_AREAS)}</p></div>{bot}</div></footer>''' + extras
 
 # ---- intro animation (once per visit; skipped for ad clicks, bots, reduced motion and slow connections)
 INTRO_JS = ("try{var nc=navigator.connection;"
@@ -423,14 +442,24 @@ INTRO = ('<div class="intro-scr" aria-hidden="true"><div class="intro-glow"></di
   '<div class="intro-p p1"></div><div class="intro-p p2"></div></div>').replace("{letters}", "".join(f'<i style="--i:{k}">{c}</i>' for k,c in enumerate("ROOFERS")))
 PAGES = []  # (path, indexable)
 
-def page(path, title, desc, body, faqs=None, crumbs=None, index=True, body_attr="", intro=True):
+BIZ_ID = DOMAIN + "#business"
+BIZ = {"@context":"https://schema.org","@type":"RoofingContractor","@id":BIZ_ID,"name":NAME,"url":DOMAIN,"telephone":TEL,"email":EMAIL,
+       "image":DOMAIN+"assets/img/og.jpg","logo":DOMAIN+"assets/img/logo-512.png","priceRange":"€€",
+       "description":"Roofers 365 are roofers in Dublin providing roof repairs, roof replacements, flat roofs, slate and tiled roofs, leadwork, chimney repairs and guttering across Dublin, Kildare, Meath and Louth.",
+       "address":{"@type":"PostalAddress","addressLocality":"Dublin","addressRegion":"County Dublin","addressCountry":"IE"},
+       "geo":{"@type":"GeoCoordinates","latitude":53.3498,"longitude":-6.2603},
+       "openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"18:00"}],
+       "sameAs":[FB],
+       "contactPoint":{"@type":"ContactPoint","telephone":TEL,"contactType":"customer service","areaServed":"IE","availableLanguage":"English"},
+       "areaServed":[{"@type":"City","name":"Dublin"}]+[{"@type":"Place","name":a+", Dublin"} for a in DUBLIN_AREAS]+[{"@type":"AdministrativeArea","name":"County "+c} for c in ("Dublin","Kildare","Meath","Louth")],
+       "hasOfferCatalog":{"@type":"OfferCatalog","name":"Roofing services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":s["name"],"url":DOMAIN+"service/"+s["slug"]+"/"}} for s in SERVICES]}}
+
+def page(path, title, desc, body, faqs=None, crumbs=None, index=True, body_attr="", intro=True, extra_ld=None, canon_path=None, root=None):
     depth = path.count("/")
-    r = "../" * depth
-    canon = DOMAIN + path
-    ld = [{"@context":"https://schema.org","@type":"RoofingContractor","name":NAME,"url":DOMAIN,"telephone":TEL,"email":EMAIL,
-           "image":DOMAIN+"assets/img/og.jpg","logo":DOMAIN+"assets/img/logo-512.png",
-           "address":{"@type":"PostalAddress","addressLocality":"Dublin","addressCountry":"IE"},
-           "openingHours":"Mo-Fr 09:00-18:00","areaServed":["Dublin","Kildare","Meath","Louth"]}]
+    r = "../" * depth if root is None else root
+    canon = DOMAIN + (path if canon_path is None else canon_path)
+    ld = [BIZ, {"@context":"https://schema.org","@type":"WebPage","@id":canon+"#webpage","url":canon,"name":title,"description":desc,"inLanguage":"en-IE",
+                "isPartOf":{"@type":"WebSite","@id":DOMAIN+"#website","url":DOMAIN,"name":NAME,"publisher":{"@id":BIZ_ID}},"about":{"@id":BIZ_ID}}] + (extra_ld or [])
     if faqs:
         ld.append({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faqs]})
     if crumbs:
@@ -445,9 +474,11 @@ def page(path, title, desc, body, faqs=None, crumbs=None, index=True, body_attr=
 <link rel="canonical" href="{canon}">
 {'<meta name="robots" content="noindex,follow">' if not index else ''}
 <meta name="theme-color" content="#0f0a1c">
-<meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}">
+<meta name="geo.region" content="IE-D"><meta name="geo.placename" content="Dublin"><meta name="geo.position" content="53.3498;-6.2603"><meta name="ICBM" content="53.3498, -6.2603">
+<meta property="og:type" content="website"><meta property="og:locale" content="en_IE"><meta property="og:site_name" content="{e(NAME)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{DOMAIN}assets/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Roofers 365, roofers in Dublin">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="{r}assets/img/favicon-48.png"><link rel="apple-touch-icon" href="{r}assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -470,6 +501,7 @@ def page(path, title, desc, body, faqs=None, crumbs=None, index=True, body_attr=
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, "w", encoding="utf-8").write(doc)
     PAGES.append((path, index))
+    return doc
 
 def inner_hero(r, bg, eyebrow, h1, sub, crumbs, btns=True):
     cr = f'<a href="{r}">Home</a>' + "".join(f' <span>/</span> ' + (f'<a href="{r}{p}">{e(n)}</a>' if i < len(crumbs)-1 else f'<span>{e(n)}</span>') for i,(n,p) in enumerate(crumbs))
@@ -482,12 +514,13 @@ def why_block(r, pic="roofer-tile-roof", alt="Roofer working on a tiled roof"):
 <div><span class="eyebrow">Why choose us</span><h2>Why homeowners choose <span class="hl">Roofers 365</span></h2><p class="lead">We focus on quality workmanship, durable roofing solutions and dependable service to protect your property from the elements.</p>{ticks(WHY,"light one")}
 <div class="btn-row"><a class="btn btn-main" href="#quote">Get a free quote {ic("arrow")}</a></div></div></div></section>'''
 
-def quote_block(r, fid="quote", service="", h="Get a free roofing quote", p="Call, WhatsApp, email or send the form and we will come back to you with a clear quote for your property."):
+def quote_block(r, fid="quote", service="", h="Get a free roofing quote", p="Call, WhatsApp, email or send the form and we will come back to you with a clear quote for your property.", area=""):
     return f'''<section class="sec dark" id="quote-sec"><div class="wrap split"><div><span class="eyebrow">Get in touch</span><h2>{h}</h2><p class="lead">{p}</p>
 <ul class="contact-list" style="margin-top:26px"><li><span class="ic">{ic("phone")}</span><div><b>Call for service</b><a href="tel:{TEL}">{PHONE}</a></div></li>
 <li><span class="ic">{ic("mail")}</span><div><b>Email</b><a href="mailto:{EMAIL}">{EMAIL}</a></div></li>
-<li><span class="ic">{ic("clock")}</span><div><b>Opening hours</b><span class="cl-t">{HOURS}</span></div></li></ul></div>
-<div id="{fid}">{form(r, fid+"-form", service=service)}</div></div></section>'''
+<li><span class="ic">{ic("clock")}</span><div><b>Opening hours</b><span class="cl-t">{HOURS}</span></div></li>
+<li><span class="ic">{ic("fb")}</span><div><b>Facebook</b><a href="{FB}" target="_blank" rel="noopener">Follow Roofers 365</a></div></li></ul></div>
+<div id="{fid}">{form(r, fid+"-form", service=service, area=area)}</div></div></section>'''
 
 # ------------------------------------------------------------------ pages
 HERO_SLIDES = [("reroof-tiles-insulation","Re-roof in progress"),("crew-tile-roof-newbuild","Crew tiling a new roof"),("tiles-being-laid","New tiles going on"),("fibreglass-flat-roof","Finished flat roof")]
@@ -497,7 +530,7 @@ def home(r):
     mq = "".join(f"<span>{e(s['nav'])}</span>" for s in SERVICES) + "<span>Dublin · Kildare · Meath · Louth</span>"
     homegal = [f for f,_,_ in WORK[:10]]
     slides = "".join(f'<img class="slide" style="--k:{i}" src="{r}assets/img/{f}.webp" srcset="{r}assets/img/{f}-sm.webp 720w, {r}assets/img/{f}.webp 1600w" sizes="100vw" alt=""{" fetchpriority=high" if i==0 else " decoding=async"}>' for i,(f,_) in enumerate(HERO_SLIDES))
-    acols = "".join(f'<div class="acol"><h3>{ic("pin")} <a href="{r}{k.lower()}/">{k}</a></h3><ul class="chips">' + "".join(f"<li>{a}</li>" for a in v[:10]) + f'<li class="more"><a href="{r}{k.lower()}/">+ more</a></li></ul></div>' for k, v in AREAS.items())
+    acols = "".join(f'<div class="acol"><h3>{ic("pin")} <a href="{r}{k.lower()}/">{k}</a></h3><ul class="chips">' + chips(r, v[:10], k) + f'<li class="more"><a href="{r}{k.lower()}/">+ more</a></li></ul></div>' for k, v in AREAS.items())
     why = "".join(f'<div class="card feat"><div class="ic">{ic(i)}</div><h3>{e(t)}</h3><p>{e(p)}</p></div>' for i,t,p in WHY6)
     return f'''<section class="hero home-hero"><div class="slides" aria-hidden="true">{slides}</div><div class="hero-grid" aria-hidden="true"></div><div class="big365" aria-hidden="true">365</div>
 <div class="wrap"><div>
@@ -595,10 +628,10 @@ def gallery_page(r):
     return inner_hero(r,"tiled-roofs-sunset","Gallery","Roofing in <span class=\"hl\">action.</span>","New roofs, tile and slate, flat roofs, guttering and chimney work.",[("Gallery","gallery/")],btns=False) + f'''
 <section class="sec"><div class="wrap"><div class="filters" role="group" aria-label="Filter photos">{f}</div>{gallery(r,[x for x,_,_ in WORK])}
 <p class="fnote" style="margin-top:16px">Tap a photo to see it full size.</p></div></section>
-{cta_band(r,"Want a roof you can rely on?","Send us a few photos on WhatsApp or tell us what is wrong and we will come back with a clear, free quote.")}'''
+{quote_block(r, h="Want a roof you can rely on?", p="Send us a few photos on WhatsApp or tell us what is wrong and we will come back with a clear, free quote.")}'''
 
 def areas(r):
-    cols = "".join(f'<div class="acol"><h3>{ic("pin")} <a href="{r}{k.lower()}/">{k}</a></h3><ul class="chips">' + "".join(f"<li>{a}</li>" for a in v) + '</ul></div>' for k, v in AREAS.items())
+    cols = "".join(f'<div class="acol"><h3>{ic("pin")} <a href="{r}{k.lower()}/">{k}</a></h3><ul class="chips">' + chips(r, v, k) + '</ul></div>' for k, v in AREAS.items())
     cards = "".join(f'<a class="scard" style="aspect-ratio:4/3.2" href="{r}{k}/">{img(r,v[1],"Roofers in "+v[0])}<div class="sc-b"><h3>Roofers in {v[0]}</h3><span class="go">View area {ic("arrow")}</span></div></a>' for k,v in COUNTIES.items())
     return inner_hero(r,"hip-roof","Areas we cover","Roofers across Dublin, Kildare, Meath &amp; <span class=\"hl\">Louth.</span>","Based in Dublin and on the road every day across the surrounding counties.",[("Areas We Cover","areas-we-cover/")]) + f'''
 <section class="sec"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">Do we cover you?</span><h2>Check your area.</h2></div>
@@ -611,7 +644,7 @@ def areas(r):
 def county_page(key):
     name, pic, text = COUNTIES[key]
     def body(r):
-        cols = f'<div class="acol"><h3>{ic("pin")} {name}</h3><ul class="chips">' + "".join(f"<li>{a}</li>" for a in AREAS[name]) + '</ul></div>'
+        cols = f'<div class="acol"><h3>{ic("pin")} {name}</h3><ul class="chips">' + chips(r, AREAS[name], name) + '</ul></div>'
         return inner_hero(r,pic,f"Areas we cover · {name}",f"Roofers in <span class=\"hl\">{name}</span>: roof repairs &amp; reliable roofing.","Roof repairs, replacements, flat roofs, chimneys and guttering, with a free quote before any work starts.",[("Areas We Cover","areas-we-cover/"),(name,"")]) + f'''
 <section class="sec"><div class="wrap split"><div><span class="eyebrow">Local to {name}</span><h2>Your roofing team in <span class="hl">{name}.</span></h2><p class="lead">{text}</p>
 {ticks(WHY,"light one")}<div class="btn-row"><a class="btn btn-main" href="#quote">Get a free quote {ic("arrow")}</a><a class="btn btn-line" href="tel:{TEL}">{ic("phone")} {PHONE}</a></div></div>
@@ -630,6 +663,7 @@ def contact(r):
 <ul class="contact-list" style="margin-top:20px"><li><span class="ic">{ic("phone")}</span><div><b>Call for service</b><a href="tel:{TEL}">{PHONE}</a></div></li>
 <li><span class="ic">{ic("wa")}</span><div><b>WhatsApp</b><a href="https://wa.me/{WA}" target="_blank" rel="noopener">Send us a photo of the job</a></div></li>
 <li><span class="ic">{ic("mail")}</span><div><b>Email</b><a href="mailto:{EMAIL}">{EMAIL}</a></div></li>
+<li><span class="ic">{ic("fb")}</span><div><b>Facebook</b><a href="{FB}" target="_blank" rel="noopener">Roofers 365 on Facebook</a></div></li>
 <li><span class="ic">{ic("pin")}</span><div><b>Location</b><span class="cl-t">Dublin, Ireland</span></div></li>
 <li><span class="ic">{ic("clock")}</span><div><b>Opening hours</b><span class="cl-t">{HOURS}</span></div></li></ul>
 <iframe class="map" title="Map of Dublin" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Dublin,+Ireland&z=10&output=embed"></iframe></div>
@@ -653,14 +687,54 @@ def privacy(r):
 <h2>8. Sharing your information</h2><p>We only share personal data with trusted providers who help us run our business, for example website hosting, email and form services, accountants and insurers, and where we are required to by law.</p>
 <h2>9. Data retention</h2><p>We keep personal data only for as long as needed for the purposes above, and for the periods required by tax and accounting rules.</p>
 <h2>10. Your rights</h2><p>You have the right to access the personal data we hold about you, have it corrected or deleted, restrict or object to our processing, receive your data in a portable format and withdraw consent at any time. Contact us using the details above and we will respond within one month. You can also complain to the Data Protection Commission (dataprotection.ie).</p>
-<h2>11. Changes to this policy</h2><p>We may update this policy from time to time. The latest version will always be on this page.</p><p><em>Last updated: November 2026</em></p>
-</div></section>'''
+<h2>11. Changes to this policy</h2><p>We may update this policy from time to time. The latest version will always be on this page.</p><p><em>Last updated: December 2026</em></p>
+</div></section>
+{quote_block(r)}'''
 
 def thanks(r):
     return f'''<section class="hero inner"><img class="hero-bg kb" src="{r}assets/img/fibreglass-flat-roof.webp" alt=""><div class="hero-grid" aria-hidden="true"></div><div class="wrap"><div>
 <span class="eyebrow">Quote request sent</span><h1>Thanks, we have <span class="hl">your details.</span></h1>
 <p class="sub">We will be in touch shortly about your quote. If water is coming in right now, give us a call.</p>
 <div class="btn-row"><a class="btn btn-main" href="tel:{TEL}">{ic("phone")} Call {PHONE}</a><a class="btn btn-wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{ic("wa")} Send photos on WhatsApp</a><a class="btn btn-ghost" href="{r}gallery/">See our gallery</a></div></div></div></section>'''
+
+AREA_SVC = ["roof-repairs","roof-replacement","flat-roofers","chimney-repairs","slate-roofs","guttering","emergency-roofers","fascias-soffits"]
+
+def area_faqs(a, dist):
+    return [(f"Do you cover {a}?", f"Yes. Roofers 365 works in {a} ({dist}) and the surrounding areas every week. Call 087 393 8096 or send the form for a free quote."),
+            (f"How much does a roof repair cost in {a}?", f"It depends on the roof type, access and what is wrong. A few slipped tiles costs far less than a leaking valley or chimney. We inspect the roof in {a} and give you a clear, fixed quote before any work starts."),
+            (f"Can you come out quickly to a leaking roof in {a}?", f"Yes. For urgent leaks and storm damage in {a} we aim to make the roof safe as quickly as possible, then quote for a lasting repair."),
+            ("Do you give free quotes?", "Yes. Every quote is free and there is no obligation. Send us photos on WhatsApp to speed things up.")]
+
+def area_page(a):
+    dist, side, near, note, pic = DUBLIN_AREAS[a]
+    sl = aslug(a)
+    side_txt = "southside" if side == "south" else "northside"
+    def body(r):
+        nb = "".join((f'<li><a href="{r}dublin/{aslug(n)}/">{e(n)}</a></li>' if n in DUBLIN_AREAS else f"<li>{e(n)}</li>") for n in near)
+        others = [x for x in DUBLIN_AREAS if DUBLIN_AREAS[x][1] == side and x != a]
+        ot = "".join(f'<li><a href="{r}dublin/{aslug(x)}/">{e(x)}</a></li>' for x in others)
+        svc = [SVC[k] for k in AREA_SVC]
+        return inner_hero(r, pic, f"Roofers in {a} · {dist}", f"Roofers in <span class=\"hl\">{e(a)}</span>: roof repairs &amp; new roofs.",
+                          f"Local roofers for homes and businesses in {e(a)}, {e(dist)}. Roof repairs, re-roofs, flat roofs, chimneys and guttering, with a free quote before any work starts.",
+                          [("Areas We Cover","areas-we-cover/"),("Dublin","dublin/"),(a,"")]) + f'''
+<section class="sec"><div class="wrap split"><div><span class="eyebrow">Local roofers · {e(a)}</span><h2>Your roofing team in <span class="hl">{e(a)}.</span></h2>
+<p class="lead">{e(note)}</p>
+<p>Roofers 365 covers all of {e(a)} and nearby {e(", ".join(near[:-1]))} and {e(near[-1])} on Dublin’s {side_txt}. Whether it is a single slipped tile, a leak around the chimney or a complete new roof, we inspect first, explain what we find and give you a clear, free quote.</p>
+{ticks(WHY,"light one")}<div class="btn-row"><a class="btn btn-main" href="#quote">Get a free quote {ic("arrow")}</a><a class="btn btn-line" href="tel:{TEL}">{ic("phone")} {PHONE}</a></div></div>
+<div class="media">{img(r,pic,f"Roofing work in {a}, Dublin",sm=False)}<div class="badge-f"><b>{e(a)}</b><span>{e(dist)}</span></div></div></div></section>
+<section class="sec dark"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">Roofing services in {e(a)}</span><h2>What we do in {e(a)}.</h2></div><a class="btn btn-ghost" href="{r}services/">All services {ic("arrow")}</a></div>{scards(r, svc)}</div></section>
+<section class="sec soft"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">Nearby</span><h2>We also cover areas near {e(a)}.</h2></div></div>
+<div class="acols"><div class="acol"><h3>{ic("pin")} Next to {e(a)}</h3><ul class="chips">{nb}</ul></div><div class="acol"><h3>{ic("pin")} More of Dublin’s {side_txt}</h3><ul class="chips">{ot}</ul></div>
+<div class="acol"><h3>{ic("pin")} <a href="{r}dublin/">All of Dublin</a></h3><ul class="chips"><li><a href="{r}dublin/">Roofers Dublin</a></li><li><a href="{r}areas-we-cover/">Kildare, Meath &amp; Louth</a></li></ul></div></div></div></section>
+<section class="sec"><div class="wrap"><div class="sec-head"><div><span class="eyebrow">Customer testimonials</span><h2>What our customers say.</h2></div></div>{reviews_html(3)}</div></section>
+<section class="sec soft"><div class="wrap"><div class="sec-head center"><span class="eyebrow">FAQ</span><h2>Roofers in {e(a)}: common questions.</h2></div>{faq_html(area_faqs(a, dist))}</div></section>
+{quote_block(r, h=f"Get a free roofing quote in {e(a)}", area=a)}'''
+    return body
+
+def notfound(r):
+    return inner_hero(r,"roofer-old-roof","Page not found","This page has <span class=\"hl\">blown away.</span>","The page you were looking for has moved or no longer exists. Try one of these, or get a free quote below.",[("Page not found","")],btns=False) + f'''
+<section class="sec"><div class="wrap"><div class="btn-row" style="justify-content:center"><a class="btn btn-main" href="/">Home</a><a class="btn btn-line" href="/services/">Our services</a><a class="btn btn-line" href="/dublin/">Roofers Dublin</a><a class="btn btn-line" href="/contact-us/">Contact us</a></div></div></section>
+{quote_block(r)}'''
 
 # ------------------------------------------------------------------ build
 page("", "Roofers Dublin | Roof Repairs, Replacements & New Roofs | Roofers 365",
@@ -670,15 +744,28 @@ page("about-us/", "About Us | Roofers 365, Dublin Roofing Specialists", "Meet Ro
 page("services/", "Roofing Services Dublin | Roofers 365", "Roof repairs, roof replacement, tiled and slate roofs, flat roofs, leadwork, chimney repairs, roof cleaning, guttering, fascias and soffits in Dublin.", services_index, crumbs=[("Services","services/")])
 for s in SERVICES:
     p = f"service/{s['slug']}/"
-    page(p, f"{s['name']} Dublin | Roofers 365", s["meta"], service_page(s), faqs=s["faqs"], crumbs=[("Services","services/"),(s["name"],p)])
+    sld = {"@context":"https://schema.org","@type":"Service","name":s["name"],"serviceType":s["name"],"description":s["meta"],"url":DOMAIN+p,
+           "image":DOMAIN+"assets/img/"+s["img"]+".webp","provider":{"@id":BIZ_ID},
+           "areaServed":[{"@type":"City","name":"Dublin"}]+[{"@type":"AdministrativeArea","name":"County "+c} for c in ("Kildare","Meath","Louth")]}
+    page(p, f"{s['name']} Dublin | Roofers 365", s["meta"], service_page(s), faqs=s["faqs"], crumbs=[("Services","services/"),(s["name"],p)], extra_ld=[sld])
 page("gallery/", "Gallery | Roofers 365", "Roofing in action: new roofs, tile and slate roofs, flat roofs, guttering and chimney work.", gallery_page, crumbs=[("Gallery","gallery/")])
 page("areas-we-cover/", "Areas We Cover | Dublin, Kildare, Meath & Louth | Roofers 365", "Roofers 365 covers Dublin, Kildare, Meath and Louth. Check your town and request a free roofing quote.", areas, crumbs=[("Areas We Cover","areas-we-cover/")])
 for k, v in COUNTIES.items():
     p = f"{k}/"
     page(p, f"Roofers {v[0]} | Roof Repairs & Roofing Services | Roofers 365", f"Roofers in {v[0]}: roof repairs, roof replacements, flat roofs, chimney repairs and guttering by Roofers 365. Free quotes, call 087 393 8096.", county_page(k), faqs=HOME_FAQ, crumbs=[("Areas We Cover","areas-we-cover/"),(v[0],p)])
+for a in DUBLIN_AREAS:
+    dist = DUBLIN_AREAS[a][0]
+    p = f"dublin/{aslug(a)}/"
+    ald = {"@context":"https://schema.org","@type":"Service","name":f"Roofers in {a}","serviceType":"Roofing contractor","url":DOMAIN+p,"provider":{"@id":BIZ_ID},
+           "areaServed":{"@type":"Place","name":f"{a}, {dist}","containedInPlace":{"@type":"City","name":"Dublin"}}}
+    page(p, f"Roofers {a} | Roof Repairs {a}, {dist.replace('Co. Dublin','Dublin')} | Roofers 365",
+         f"Local roofers in {a}, {dist}: roof repairs, new roofs, flat roofs, chimney repairs and guttering by Roofers 365. Free quotes, call 087 393 8096.",
+         area_page(a), faqs=area_faqs(a, dist), crumbs=[("Areas We Cover","areas-we-cover/"),("Dublin","dublin/"),(a,p)], extra_ld=[ald])
 page("contact-us/", "Contact Us | Free Roofing Quote | Roofers 365", "Contact Roofers 365 on 087 393 8096 or request a free roofing quote online. Dublin, Kildare, Meath and Louth.", contact, faqs=CONTACT_FAQ, crumbs=[("Contact Us","contact-us/")])
 page("privacy-policy/", "Privacy Policy | Roofers 365", "How Roofers 365 collects, uses and protects your personal information.", privacy, crumbs=[("Privacy Policy","privacy-policy/")])
 page("thank-you/", "Thank You | Roofers 365", "Your quote request has been sent to Roofers 365.", thanks, index=False, intro=False)
+page("404/", "Page Not Found | Roofers 365", "This page could not be found. Roofers 365, roofers in Dublin.", notfound, index=False, intro=False, canon_path="", root="/")
+import shutil; shutil.move(os.path.join(HERE, "404", "index.html"), os.path.join(HERE, "404.html")); os.rmdir(os.path.join(HERE, "404"))
 
 today = datetime.date.today().isoformat()
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
